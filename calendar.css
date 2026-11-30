@@ -8,3 +8,23 @@
 @keyframes gentle-rain{0%,100%{transform:translate(0,-2px);opacity:.65}50%{transform:translate(-2px,4px);opacity:1}}@keyframes gentle-snow{0%,100%{transform:translate(-1px,-3px);opacity:.7}50%{transform:translate(2px,4px);opacity:1}}@keyframes gentle-grass{0%,100%{transform:skewX(-1deg)}50%{transform:skewX(3deg)}}@keyframes gentle-water{0%,100%{opacity:.65;transform:translateX(0)}50%{opacity:.95;transform:translateX(3px)}}@keyframes gentle-wind{0%,100%{transform:translateX(-2px);opacity:.7}50%{transform:translateX(3px);opacity:1}}@keyframes gentle-leaf{0%,100%{transform:translate(-2px,-2px)}50%{transform:translate(3px,3px)}}@keyframes gentle-glimmer{0%,100%{opacity:.7}50%{opacity:1}}
 @media(max-width:640px){.festival-tag{font-size:9px;right:3px;bottom:3px;padding:2px}.festival-day:has(.day-tag) .festival-tag{bottom:17px}}
 @media(prefers-reduced-motion:reduce){.skin *{animation:none!important}}
+/* Mobile date detail: a bottom sheet, with the same content as desktop. */
+.detail-sheet:not([open]){display:none}
+.sheet-close{display:grid;place-items:center;position:absolute;top:10px;right:12px;z-index:2;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fbf9f1f5;color:#536b5d;padding:0;touch-action:manipulation}
+.sheet-close:hover{background:#e7ebdf}
+@media(max-width:640px){
+ main>.detail{display:none}
+ html.detail-open{overflow:hidden;overscroll-behavior:none}
+ html.detail-open body{position:fixed;top:var(--sheet-scroll-top,0);left:0;right:0;width:100%;overflow:hidden}
+ .detail-sheet{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:88vh;max-height:88dvh;margin:0;padding:0;border:0;border-radius:20px 20px 0 0;background:#fbf9f1;overflow:hidden;box-shadow:0 -8px 35px #34443b26}
+ .detail-sheet[open]{display:flex;flex-direction:column;animation:detail-enter .22s ease-out}
+ .detail-sheet::backdrop{background:#34443b55;backdrop-filter:none}
+ .detail-sheet .detail{width:100%;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;border:0;border-radius:0;background:transparent;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+ .detail-sheet .date-line{padding-right:48px;line-height:1.6}
+ .detail-sheet .lunar-date{margin-bottom:12px}
+ .detail-sheet .term-subtitle{justify-content:space-between}
+ .detail-sheet .detail-art{max-height:220px}
+ .detail-sheet .term-desc,.detail-sheet .hou-section p,.detail-sheet .activity p{font-size:14px;line-height:1.85}
+}
+@keyframes detail-enter{from{transform:translateY(24px);opacity:.7}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.detail-sheet[open]{animation:none}}
