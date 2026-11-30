@@ -13,7 +13,7 @@ function renderTerms(){const list=$('termList'),sel=dayInfo(selected).term.name,
 const mobileDetail=window.matchMedia('(max-width: 640px)'),detailDialog=$('detailDialog'),detailPanel=$('detail');
 let sheetScroll=0,sheetLocked=false,sheetReturn=null;
 function syncDetailMode(){
- if(mobileDetail.matches){if(detailPanel.parentElement!==detailDialog)detailDialog.appendChild(detailPanel);}
+ if(mobileDetail.matches){if(detailPanel.parentElement!==detailDialog)detailDialog.insertBefore(detailPanel,$('detailClose'));}
  else{if(detailDialog.open)detailDialog.close();if(detailPanel.parentElement!==$('calendarMain'))$('calendarMain').appendChild(detailPanel);}
 }
 function openDetail(origin){
@@ -35,7 +35,7 @@ function restoreSheet(){
 }
 $('detailClose').onclick=()=>detailDialog.close();
 detailDialog.addEventListener('close',restoreSheet);
-detailDialog.addEventListener('click',e=>{if(e.target===detailDialog){const r=detailDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)detailDialog.close();}});
+detailDialog.addEventListener('click',e=>{if(e.target===detailDialog)detailDialog.close();});
 if(mobileDetail.addEventListener)mobileDetail.addEventListener('change',syncDetailMode);else mobileDetail.addListener(syncDetailMode);
 syncDetailMode();
 
