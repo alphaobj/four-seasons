@@ -9,33 +9,48 @@ function shift(delta){const next=dateParts(dateNumber(view.y,view.m+delta,1));if
 let renderedYear=null,shownSeason=null;
 function renderTerms(){const list=$('termList'),sel=dayInfo(selected).term.name,current=dayInfo(today).term.name,todayYear=dateParts(today).y;if(renderedYear!==view.y){const terms=termsForYear(view.y).filter(t=>dateParts(t.day).y===view.y);list.innerHTML=['春','夏','秋','冬'].map(s=>'<section class="year-season" style="--season:'+TERM_DATA.find(t=>t.season===s).ink+'"><h3>'+s+'</h3><div class="year-season-cards">'+TERM_DATA.filter(t=>t.season===s).map(t=>{const actual=terms.find(a=>a.name===t.name);return '<button type="button" class="year-term" data-term-day="'+actual.day+'" data-name="'+t.name+'" aria-label="'+t.name+'，'+shortDate(actual.day)+'">'+skin(dayInfo(actual.day))+'<span>'+t.name+'</span><small>'+dateParts(actual.day).m+'/'+dateParts(actual.day).d+'</small></button>';}).join('')+'</div></section>').join('');renderedYear=view.y;}list.querySelectorAll('.year-term').forEach(b=>{const active=b.dataset.name===sel,now=view.y===todayYear&&b.dataset.name===current;b.classList.toggle('selected',active);b.classList.toggle('current-term',now);b.setAttribute('aria-pressed',String(active));if(now)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});const season=dayInfo(selected).term.season;if(shownSeason!==season&&list.scrollWidth>list.clientWidth){const active=list.querySelector('.year-term.selected'),group=active?.closest('.year-season');if(group)list.scrollLeft+=group.getBoundingClientRect().left-list.getBoundingClientRect().left-2;}shownSeason=season;}
 
-// Share the same detail panel between desktop and the mobile modal.
-const mobileDetail=window.matchMedia('(max-width: 640px)'),detailDialog=$('detailDialog'),detailPanel=$('detail');
+// Keep the overlay inside the page instead of using the native dialog top layer.
+const mobileDetail=window.matchMedia('(max-width: 640px)'),detailDialog=$('detailDialog'),detailPanel=$('detail'),detailClose=$('detailClose');
+const pageRegions=[document.querySelector('.top'),document.querySelector('.year-strip'),$('calendarMain'),document.querySelector('footer')].filter(Boolean);
 let sheetScroll=0,sheetLocked=false,sheetReturn=null;
 function syncDetailMode(){
- if(mobileDetail.matches){if(detailPanel.parentElement!==detailDialog)detailDialog.insertBefore(detailPanel,$('detailClose'));}
- else{if(detailDialog.open)detailDialog.close();if(detailPanel.parentElement!==$('calendarMain'))$('calendarMain').appendChild(detailPanel);}
+ if(mobileDetail.matches){if(detailPanel.parentElement!==detailDialog)detailDialog.insertBefore(detailPanel,detailClose);}
+ else{closeDetail();if(detailPanel.parentElement!==$('calendarMain'))$('calendarMain').appendChild(detailPanel);}
 }
 function openDetail(origin){
  if(!mobileDetail.matches)return;
  syncDetailMode();
  sheetReturn=origin||{type:'day',value:selected};
- if(!detailDialog.open){
-  sheetScroll=window.scrollY;detailDialog.showModal();
+ if(detailDialog.hidden){
+  sheetScroll=window.scrollY;
   document.body.style.setProperty('--sheet-scroll-top',-sheetScroll+'px');
   document.documentElement.classList.add('detail-open');sheetLocked=true;
+  detailDialog.hidden=false;
+  detailPanel.setAttribute('tabindex','0');
+  detailClose.focus({preventScroll:true});
+  pageRegions.forEach(el=>el.inert=true);
  }
- detailPanel.scrollTop=0;$('detailClose').focus({preventScroll:true});
+ detailPanel.scrollTop=0;detailClose.focus({preventScroll:true});
 }
-function restoreSheet(){
- if(detailDialog.open)return;
- if(sheetLocked){document.documentElement.classList.remove('detail-open');document.body.style.removeProperty('--sheet-scroll-top');window.scrollTo(0,sheetScroll);sheetLocked=false;}
+function closeDetail(){
+ if(detailDialog.hidden)return;
+ detailDialog.hidden=true;
+ detailPanel.removeAttribute('tabindex');
+ pageRegions.forEach(el=>el.inert=false);
+ if(sheetLocked){
+  document.documentElement.classList.remove('detail-open');
+  document.body.style.removeProperty('--sheet-scroll-top');
+  window.scrollTo(0,sheetScroll);sheetLocked=false;
+ }
  const origin=sheetReturn;sheetReturn=null;
  if(origin){const target=origin.type==='term'?$('termList').querySelector('[data-term-day="'+origin.value+'"]'):origin.type==='today'?$('today'):$('calendarGrid').querySelector('[data-day="'+origin.value+'"]');target?.focus({preventScroll:true});}
 }
-$('detailClose').onclick=()=>detailDialog.close();
-detailDialog.addEventListener('close',restoreSheet);
-detailDialog.addEventListener('click',e=>{if(e.target===detailDialog)detailDialog.close();});
+detailClose.onclick=closeDetail;
+detailDialog.addEventListener('click',e=>{if(e.target===detailDialog)closeDetail();});
+detailDialog.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();closeDetail();}
+ else if(e.key==='Tab'){e.preventDefault();(document.activeElement===detailClose?detailPanel:detailClose).focus({preventScroll:true});}
+});
 if(mobileDetail.addEventListener)mobileDetail.addEventListener('change',syncDetailMode);else mobileDetail.addListener(syncDetailMode);
 syncDetailMode();
 

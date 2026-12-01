@@ -8,22 +8,22 @@
 @keyframes gentle-rain{0%,100%{transform:translate(0,-2px);opacity:.65}50%{transform:translate(-2px,4px);opacity:1}}@keyframes gentle-snow{0%,100%{transform:translate(-1px,-3px);opacity:.7}50%{transform:translate(2px,4px);opacity:1}}@keyframes gentle-grass{0%,100%{transform:skewX(-1deg)}50%{transform:skewX(3deg)}}@keyframes gentle-water{0%,100%{opacity:.65;transform:translateX(0)}50%{opacity:.95;transform:translateX(3px)}}@keyframes gentle-wind{0%,100%{transform:translateX(-2px);opacity:.7}50%{transform:translateX(3px);opacity:1}}@keyframes gentle-leaf{0%,100%{transform:translate(-2px,-2px)}50%{transform:translate(3px,3px)}}@keyframes gentle-glimmer{0%,100%{opacity:.7}50%{opacity:1}}
 @media(max-width:640px){.festival-tag{font-size:9px;right:3px;bottom:3px;padding:2px}.festival-day:has(.day-tag) .festival-tag{bottom:17px}}
 @media(prefers-reduced-motion:reduce){.skin *{animation:none!important}}
-/* Mobile date detail: centered card with an independent close button. */
-.detail-sheet:not([open]){display:none}
+/* Keep the iOS status-bar/safe-area color on the root, independent of modal state. */
+html{background-color:var(--paper)}
+.detail-sheet[hidden]{display:none!important}
 .sheet-close{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;order:2;border:1px solid #ffffff9c;border-radius:50%;background:#fbf9f1ed;color:#536b5d;padding:0;touch-action:manipulation;box-shadow:0 3px 12px #34443b20}
 .sheet-close:hover{background:#e7ebdf}
 @media(max-width:640px){
  main>.detail{display:none}
  html.detail-open{overflow:hidden;overscroll-behavior:none}
  html.detail-open body{position:fixed;top:var(--sheet-scroll-top,0);left:0;right:0;width:100%;overflow:hidden}
- .detail-sheet{position:fixed;inset:0;width:calc(100% - 40px);max-width:400px;max-height:82vh;max-height:min(82dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px));height:fit-content;margin:auto;padding:0;border:0;border-radius:0;background:transparent;overflow:visible;box-shadow:none}
- .detail-sheet[open]{display:flex;flex-direction:column;align-items:center;gap:18px;animation:detail-enter .2s ease-out}
- .detail-sheet::backdrop{background:#34443b66;backdrop-filter:none}
- .detail-sheet .detail{order:1;flex:0 1 auto;width:100%;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:16px;background:#fbf9f1;padding:20px;box-shadow:0 8px 32px #34443b26}
+ .detail-sheet{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#34443b66;padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(12px + env(safe-area-inset-bottom,0px));overscroll-behavior:none}
+ .detail-sheet .detail{order:1;flex:0 1 auto;width:100%;max-width:400px;max-height:calc(82vh - 66px);max-height:calc(82dvh - 66px);min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:16px;background:#fbf9f1;padding:20px;box-shadow:0 8px 32px #34443b26}
+ .detail-sheet:not([hidden]) .detail,.detail-sheet:not([hidden]) .sheet-close{animation:detail-enter .2s ease-out}
  .detail-sheet .date-line,.detail-sheet .lunar-date{display:none}
  .detail-sheet .term-subtitle{justify-content:space-between}
  .detail-sheet .detail-art{max-height:220px}
  .detail-sheet .term-desc,.detail-sheet .hou-section p,.detail-sheet .activity p{font-size:14px;line-height:1.85}
 }
 @keyframes detail-enter{from{transform:scale(.97);opacity:.65}to{transform:scale(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){.detail-sheet[open]{animation:none}}
+@media(prefers-reduced-motion:reduce){.detail-sheet .detail,.detail-sheet .sheet-close{animation:none!important}}
